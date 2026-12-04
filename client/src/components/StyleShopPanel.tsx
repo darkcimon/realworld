@@ -5,6 +5,7 @@ import { CharacterStage } from "../character/characterLazy";
 import { BODIES, HEADS, SET_LABELS, defaultCharacter, type CharacterConfig } from "../character/options";
 import { confirmDialog } from "./ConfirmDialog";
 import { feedback } from "../feedback";
+import { won } from "../money";
 
 // 스타일샵(내 집 옆): 캐릭터 세트(옷+헤어)·옷·헤어스타일을 사서 해금한다. 해금한 건 여기서 바로 입거나
 // 사이드 메뉴의 캐릭터 꾸미기에서 고를 수 있다. 사기 전에 "입어보기"로 내 캐릭터에 걸쳐 볼 수 있다.
@@ -68,7 +69,7 @@ export function StyleShopPanel({
   const shown = preview ? wearing(base, preview) : base;
 
   async function buy(item: StyleItem) {
-    if (!(await confirmDialog(`${itemLabel(item)}을(를) ${item.price.toLocaleString()}원에 살까요?`, { title: "구매 확인", confirmText: "사기" }))) return;
+    if (!(await confirmDialog(`${itemLabel(item)}을(를) ${won(item.price)}에 살까요?`, { title: "구매 확인", confirmText: "사기" }))) return;
     setBusy(true);
     setError(null);
     setMessage(null);
@@ -133,7 +134,7 @@ export function StyleShopPanel({
                 <li key={i.key} className={preview?.key === i.key ? "previewing" : undefined}>
                   <div>
                     <strong>{itemLabel(i)}</strong>
-                    <div className="muted">{i.owned ? "✅ 보유" : `${i.price.toLocaleString()}원`}</div>
+                    <div className="muted">{i.owned ? "✅ 보유" : won(i.price)}</div>
                   </div>
                   <div className="catalog-actions">
                     <button className="ghost" onClick={() => setPreview(i)}>

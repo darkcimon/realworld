@@ -5,6 +5,7 @@ import { db } from "../db.js";
 import { applyLedgerEntry, getBalance } from "../wallet/ledger.js";
 import { notify } from "./notifications.js";
 import { creditBuildingShare } from "./buildings.js";
+import { won } from "../util/money.js";
 
 export const DAILY_TICKET_LIMIT = 3; // 회차당 구매 가능 수
 // 하루 추첨 시각(KST, 시). 회차 키는 "YYYY-MM-DD HH:00" 형식이다.
@@ -226,7 +227,7 @@ export function drawRound(roundDate: string): {
       userId,
       "lottery",
       sum.prize > 0
-        ? `🎰 ${roundDate} 회차 로또 결과: ${sum.bestTier}등 당첨! 총 ${sum.prize.toLocaleString()}원이 지급되었어요.`
+        ? `🎰 ${roundDate} 회차 로또 결과: ${sum.bestTier}등 당첨! 총 ${won(sum.prize)}이 지급되었어요.`
         : `🎰 ${roundDate} 회차 로또 결과: 아쉽게도 낙첨이에요. 다음 회차를 노려보세요!`
     );
   }

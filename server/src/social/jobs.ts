@@ -12,6 +12,7 @@ import { payCutMultiplier, rehireBannedUntil, suspendedUntil } from "./workplace
 import { VITALS, WORK_PAY } from "../economy.js";
 import { assertCanWork, spendWorkStamina } from "./vitals.js";
 import { creditBuildingShare } from "./buildings.js";
+import { won } from "../util/money.js";
 
 const BATCH_SIZE = 5;
 
@@ -329,7 +330,7 @@ export function settleUnpaidWork(userId: number): {
     settledSessions += 1;
   }
   if (totalPaid > 0) {
-    notify(userId, "salary", `💰 월급 ${totalPaid.toLocaleString()}원이 지급되었어요! (${settledSessions}건 정산${overtimeBatches > 0 ? `, 잔업 ${overtimeBatches}회 ×${WORK_PAY.overtimeMultiplier}` : ""}${perfectBatches > 0 ? `, 만점 보너스 ${perfectBatches}회` : ""}${hadRankBonus ? ", 직급 배수 반영" : ""}${eduMult !== 1 ? `, 학력 ×${eduMult}` : ""}${hadPayCut ? ", 감봉 반영" : ""})`);
+    notify(userId, "salary", `💰 월급 ${won(totalPaid)}이 지급되었어요! (${settledSessions}건 정산${overtimeBatches > 0 ? `, 잔업 ${overtimeBatches}회 ×${WORK_PAY.overtimeMultiplier}` : ""}${perfectBatches > 0 ? `, 만점 보너스 ${perfectBatches}회` : ""}${hadRankBonus ? ", 직급 배수 반영" : ""}${eduMult !== 1 ? `, 학력 ×${eduMult}` : ""}${hadPayCut ? ", 감봉 반영" : ""})`);
   }
   return { settledSessions, totalPaid };
 }

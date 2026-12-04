@@ -13,6 +13,29 @@ const dbPath = process.env.DB_PATH ?? path.join(__dirname, "..", "data.sqlite");
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 
 export const db = new DatabaseSync(dbPath);
+
+// node:sqlite는 2^53(약 9,007조)을 넘는 정수를 읽으면 "Value is too large to be represented as a JavaScript number"로
+// 실패한다. 잔액·예금·금고가 그보다 커질 수 있으므로 BigInt로 읽어 number로 바꾼다
+// (9,007조가 넘는 금액은 끝자리 몇 원이 반올림될 수 있다). 모든 쿼리가 db.prepare를 거치므로 여기서 한 번만 처리한다.
+function bigIntsToNumbers<T>(row: T): T {
+  if (row && typeof row === "object") {
+    const r = row as Record<string, unknown>;
+    for (const k in r) if (typeof r[k] === "bigint") r[k] = Number(r[k]);
+  }
+  return row;
+}
+const prepareRaw = db.prepare.bind(db);
+db.prepare = (...args: Parameters<typeof prepareRaw>) => {
+  const stmt = prepareRaw(...args);
+  stmt.setReadBigInts(true);
+  const get = stmt.get.bind(stmt) as (...p: any[]) => any;
+  const all = stmt.all.bind(stmt) as (...p: any[]) => any[];
+  const run = stmt.run.bind(stmt) as (...p: any[]) => any;
+  stmt.get = (...p: any[]) => bigIntsToNumbers(get(...p));
+  stmt.all = (...p: any[]) => all(...p).map(bigIntsToNumbers);
+  stmt.run = (...p: any[]) => bigIntsToNumbers(run(...p)); // changes, lastInsertRowid
+  return stmt;
+};
 db.exec("PRAGMA foreign_keys = ON;");
 
 db.exec(`

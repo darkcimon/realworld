@@ -161,7 +161,7 @@ export function purchaseItem(
   if (item.category !== "luxury" && quantity !== 1) throw { status: 400, message: "자동차·집은 하나씩만 살 수 있어요." };
   const paid = currentBuyPrice(item);
   const total = paid * quantity;
-  if (!Number.isSafeInteger(total)) throw { status: 400, message: "수량이 너무 많아요." };
+  if (!Number.isSafeInteger(quantity)) throw { status: 400, message: "수량이 너무 많아요." };
   // 돈 빼기와 물건 넣기를 한 트랜잭션으로 — 중간에 실패하면 돈만 빠지는 일이 없게
   const ownedItemId = withTransaction(() => {
     applyLedgerEntry(userId, "자산구매", -total, item.id); // 잔액이 모자라면 여기서 막혀 아무것도 안 생긴다
@@ -320,7 +320,7 @@ export function giftLuxuryItem(
   // 명품 선물도 지금 시세로 산다. 받은 사람은 낸 돈이 없으므로 paid_price는 비워 둔다.
   const paid = currentBuyPrice(item);
   const total = paid * quantity;
-  if (!Number.isSafeInteger(total)) throw { status: 400, message: "수량이 너무 많아요." };
+  if (!Number.isSafeInteger(quantity)) throw { status: 400, message: "수량이 너무 많아요." };
   const ownedItemId = withTransaction(() => {
     applyLedgerEntry(senderId, "명품선물구매", -total, item.id);
     chargeBuildingFee("luxury", senderId, total, item.id);

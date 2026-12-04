@@ -3,6 +3,7 @@ import { api, ApiError } from "../api";
 import type { Building, BuildingsResp } from "../types";
 import { confirmDialog } from "./ConfirmDialog";
 import { feedback } from "../feedback";
+import { won } from "../money";
 
 // 시설 인수(건물주): 시설 화면 맨 위에 건물주와 효과를 보여주고, 인수·매수 제안·강제 인수·금고 수령을 한다.
 // 수치와 규칙은 서버 economy.ts BUILDINGS. 금고는 그 건물에 와 있어야 열 수 있어서 이 바에서만 받는다.
@@ -105,7 +106,7 @@ export function BuildingBar({ facility, onBalanceChange }: { facility: string; o
     run(async () => {
       const r = await api.post<{ collected: number }>(`/buildings/${facility}/collect`);
       feedback("coin");
-      return `💰 금고에서 ${r.collected.toLocaleString()}원을 꺼냈어요.`;
+      return `💰 금고에서 ${won(r.collected)}을 꺼냈어요.`;
     }, "금고를 열지 못했어요.");
 
   return (
@@ -113,7 +114,7 @@ export function BuildingBar({ facility, onBalanceChange }: { facility: string; o
       <button className="building-summary" onClick={() => setOpen((v) => !v)}>
         <span>
           🏢 건물주: <strong>{b.owner ? b.owner.nickname : "없음"}</strong>
-          {b.mine && b.vault! > 0 && <span className="building-vault"> · 금고 {b.vault!.toLocaleString()}원</span>}
+          {b.mine && b.vault! > 0 && <span className="building-vault"> · 금고 {won(b.vault!)}</span>}
           {b.mine && b.incomingOffers.length > 0 && <span className="badge">제안 {b.incomingOffers.length}</span>}
         </span>
         <span className="muted">{open ? "닫기 ▲" : "자세히 ▼"}</span>
@@ -131,8 +132,8 @@ export function BuildingBar({ facility, onBalanceChange }: { facility: string; o
           {b.mine ? (
             <>
               <p>
-                💰 금고 <strong>{b.vault!.toLocaleString()}원</strong>
-                <span className="muted"> (인수 후 누적 {b.earnedTotal!.toLocaleString()}원)</span>
+                💰 금고 <strong>{won(b.vault!)}</strong>
+                <span className="muted"> (인수 후 누적 {won(b.earnedTotal!)})</span>
               </p>
               <button onClick={collect} disabled={b.vault! <= 0}>
                 금고 열기

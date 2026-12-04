@@ -7,6 +7,7 @@ import { BUILDINGS, EDUCATION_BOOST, type BuildingKey } from "../economy.js";
 import { applyLedgerEntry, withTransaction } from "../wallet/ledger.js";
 import { notify, nicknameOf } from "./notifications.js";
 import { getVitals } from "./vitals.js";
+import { won } from "../util/money.js";
 
 interface BuildingRow {
   facility: BuildingKey;
@@ -255,7 +256,7 @@ export function takeoverBuilding(userId: number, facilityRaw: string) {
   notify(
     result.previousOwner,
     "building",
-    `🏢 ${nicknameOf(userId)}님이 ${cfg.label} 건물을 강제 인수했어요. 인수 대금 ${price.toLocaleString()}원과 금고에 남은 수익이 지급되었어요.`,
+    `🏢 ${nicknameOf(userId)}님이 ${cfg.label} 건물을 강제 인수했어요. 인수 대금 ${won(price)}과 금고에 남은 수익이 지급되었어요.`,
     userId
   );
   return { balance: result.balance };
@@ -289,7 +290,7 @@ export function makeOffer(userId: number, facilityRaw: string, rawAmount: unknow
   notify(
     b.owner_id,
     "building",
-    `🏢 ${nicknameOf(userId)}님이 내 ${cfg.label} 건물을 ${amount.toLocaleString()}원에 사고 싶어 해요. 그 건물에 가서 답해 주세요.`,
+    `🏢 ${nicknameOf(userId)}님이 내 ${cfg.label} 건물을 ${won(amount)}에 사고 싶어 해요. 그 건물에 가서 답해 주세요.`,
     userId
   );
   return { ok: true };

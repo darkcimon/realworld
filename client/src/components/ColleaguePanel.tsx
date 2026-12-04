@@ -8,6 +8,7 @@ import type {
   ColleagueSummary,
   WorkplaceState,
 } from "../types";
+import { won } from "../money";
 
 // 직장 동료 NPC(LLM 자유 대화). 회사 규모에 따라 조직도가 다르고(사장 1명 ~ 대리·과장·차장·이사),
 // 누구와든 자유롭게 대화할 수 있다. 동료가 남기는 칭찬/경고 기록, 직속 상사의 평가 가감점, 과장급 이상의
@@ -23,7 +24,7 @@ function actionText(a: ColleagueAction): { text: string; tone: "ok" | "bad" } {
   if (a.type === "warning") return { text: `⚠ 경고 기록: ${a.reason}`, tone: "bad" };
   if (a.type === "report")
     return { text: `🗣 윗선에 ${a.value > 0 ? "좋게" : "나쁘게"} 보고함: ${a.reason}`, tone: a.value > 0 ? "ok" : "bad" };
-  if (a.type === "bonus") return { text: `💰 보너스 ${a.value.toLocaleString()}원: ${a.reason}`, tone: "ok" };
+  if (a.type === "bonus") return { text: `💰 보너스 ${won(a.value)}: ${a.reason}`, tone: "ok" };
   return {
     text: `📈 다음 평가 ${a.value > 0 ? "+" : ""}${a.value}점: ${a.reason}`,
     tone: a.value > 0 ? "ok" : "bad",

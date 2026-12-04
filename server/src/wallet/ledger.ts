@@ -69,9 +69,10 @@ export function applyLedgerEntry(
   refId?: number,
   opts: { floorAtZero?: boolean } = {}
 ): { balance: number; amountApplied: number } {
-  // 변조 방어: NaN·무한대·터무니없이 큰 값이 들어오면 잔액이 깨지므로 여기서 한 번 더 막는다.
+  // 변조 방어: NaN·무한대가 들어오면 잔액이 깨지므로 여기서 한 번 더 막는다.
+  // 9,007조(MAX_SAFE_INTEGER)가 넘는 금액도 정상 거래라 크기로는 막지 않는다(db.ts의 bigIntsToNumbers 참고).
   // 배수 계산(급여 ×1.2 등)으로 생긴 소수는 원 단위로 반올림한다.
-  if (!Number.isFinite(amount) || Math.abs(amount) > Number.MAX_SAFE_INTEGER) {
+  if (!Number.isFinite(amount)) {
     throw { status: 400, message: "금액이 올바르지 않아요." };
   }
   amount = Math.round(amount);

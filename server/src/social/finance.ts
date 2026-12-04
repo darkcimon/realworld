@@ -56,14 +56,14 @@ export function financialAssetsOf(userId: number): { deposit: number; stocks: nu
   const stocks = (
     db
       .prepare(
-        "SELECT COALESCE(SUM(h.shares * s.price), 0) AS v FROM stock_holdings h JOIN stocks s ON s.id = h.stock_id WHERE h.user_id = ?"
+        "SELECT TOTAL(h.shares * s.price) AS v FROM stock_holdings h JOIN stocks s ON s.id = h.stock_id WHERE h.user_id = ?"
       )
       .get(userId) as { v: number }
   ).v;
   const bonds = (
     db
       .prepare(
-        "SELECT COALESCE(SUM(bh.qty * b.unit_price), 0) AS v FROM bond_holdings bh JOIN bonds b ON b.id = bh.bond_id WHERE bh.user_id = ? AND bh.paid_at IS NULL"
+        "SELECT TOTAL(bh.qty * b.unit_price) AS v FROM bond_holdings bh JOIN bonds b ON b.id = bh.bond_id WHERE bh.user_id = ? AND bh.paid_at IS NULL"
       )
       .get(userId) as { v: number }
   ).v;

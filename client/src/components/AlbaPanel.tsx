@@ -5,6 +5,7 @@ import type { AlbaSpeedTier, MartCartItem, MartTxResp } from "../types";
 import { ManagerPanel } from "./ManagerPanel";
 import { NumberKeypad } from "./NumberKeypad";
 import { feedback, haptic } from "../feedback";
+import { won } from "../money";
 
 // README 6.3: 마트 알바 — 손님이 산 물건을 계산해준다. 분급 지급 + 오차 100배 즉시 차감(하한 0원).
 // 손님 카트(정답 금액)는 서버가 발급하고 보관한다 — 여기서는 입력한 금액만 보낸다.
@@ -175,7 +176,7 @@ export function AlbaPanel({ onBalanceChange }: { onBalanceChange: () => void }) 
 
       {shift && (
         <>
-          <p className="muted">분급 {shift.perMinuteWage.toLocaleString()}원/분</p>
+          <p className="muted">분급 {won(shift.perMinuteWage)}/분</p>
           {cart && (
             <div className="mart-form">
               <SpeedTimer remaining={remaining} limit={shift.timeLimitSec} tiers={shift.speedTiers} />
@@ -184,7 +185,7 @@ export function AlbaPanel({ onBalanceChange }: { onBalanceChange: () => void }) 
               <ul className="cart-list">
                 {cart.map((i, idx) => (
                   <li key={idx}>
-                    {i.name} — {i.price.toLocaleString()}원
+                    {i.name} — {won(i.price)}
                   </li>
                 ))}
               </ul>
@@ -194,15 +195,15 @@ export function AlbaPanel({ onBalanceChange }: { onBalanceChange: () => void }) 
           {lastTx && (
             <p className={lastTx.penalty > 0 ? "error" : "ok-text"}>
               {lastTx.penalty > 0
-                ? `오차 ${lastTx.errorAmount.toLocaleString()}원 → 페널티 ${lastTx.penaltyApplied.toLocaleString()}원${
+                ? `오차 ${won(lastTx.errorAmount)} → 페널티 ${won(lastTx.penaltyApplied)}${
                     lastTx.penaltyCapped ? " (이번 근무 급여까지만 차감)" : ""
                   }`
                 : lastTx.speedMultiplier > 1
                 ? `⚡ ${lastTx.elapsedSec}초 만에 정확하게! 분급 ×${lastTx.speedMultiplier}`
                 : "정확하게 계산했습니다!"}{" "}
-              (분급 +{lastTx.wagePaid.toLocaleString()}원
+              (분급 +{won(lastTx.wagePaid)}
               {lastTx.wageMultiplier !== 1 && ` (×${lastTx.wageMultiplier})`}, 잔액{" "}
-              {lastTx.balance.toLocaleString()}원) · 💪 체력 {lastTx.stamina}
+              {won(lastTx.balance)}) · 💪 체력 {lastTx.stamina}
             </p>
           )}
           <button className="ghost" onClick={endShift}>
@@ -220,8 +221,8 @@ export function AlbaPanel({ onBalanceChange }: { onBalanceChange: () => void }) 
 
       {summary && (
         <p className="muted">
-          {summary.minutesWorked}분 근무, 분급 총 {summary.totalWagePaid.toLocaleString()}원, 페널티
-          총 {summary.totalPenalty.toLocaleString()}원 → 실수령 <b>{summary.netPay.toLocaleString()}원</b>
+          {summary.minutesWorked}분 근무, 분급 총 {won(summary.totalWagePaid)}, 페널티
+          총 {won(summary.totalPenalty)} → 실수령 <b>{won(summary.netPay)}</b>
           {summary.netPay === 0 && summary.totalWagePaid > 0 && " (페널티가 급여를 넘어 0원으로 정산)"}
           {summary.managerReacted && " — 점장님이 근무 결과를 보고 한마디 남겼어요!"}
         </p>

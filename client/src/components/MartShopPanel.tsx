@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, ApiError } from "../api";
 import type { ShopMenu, Vitals } from "../types";
 import { feedback } from "../feedback";
+import { won } from "../money";
 
 // 마트 장보기: 음식을 사 먹어 체력을 채우고, 차가 있으면 부족한 연료를 채운다(가격·효과는 서버 economy.ts VITALS).
 export function MartShopPanel({
@@ -52,7 +53,7 @@ export function MartShopPanel({
     run(async () => {
       const r = await api.post<{ paid: number }>("/town/shop/fuel");
       feedback("refuel");
-      return `⛽ 가득 주유 완료 (${r.paid.toLocaleString()}원)`;
+      return `⛽ 가득 주유 완료 (${won(r.paid)})`;
     });
 
   const v = menu?.vitals;
@@ -77,7 +78,7 @@ export function MartShopPanel({
             <div>
               <strong>{f.name}</strong>
               <div className="muted">
-                {f.price.toLocaleString()}원 · 체력 +{f.stamina}
+                {won(f.price)} · 체력 +{f.stamina}
               </div>
             </div>
             <div className="catalog-actions">
@@ -100,7 +101,7 @@ export function MartShopPanel({
               <strong>⛽ {v.car.name} 가득 채우기</strong>
               <div className="muted">
                 남은 연료 {v.fuel}/{v.fuelCapacity}칸
-                {menu?.fuel && menu.fuel.missing > 0 && ` · ${menu.fuel.price.toLocaleString()}원 (부족한 ${menu.fuel.missing}칸분)`}
+                {menu?.fuel && menu.fuel.missing > 0 && ` · ${won(menu.fuel.price)} (부족한 ${menu.fuel.missing}칸분)`}
               </div>
             </div>
             <div className="catalog-actions">

@@ -15,6 +15,7 @@ import { BondsPanel, DepositPanel, StocksPanel } from "./FinancePanel";
 import { BuildingBar } from "./BuildingBar";
 import type { CatalogItem, Vitals } from "../types";
 import { matchWord } from "../ageGroup";
+import { won } from "../money";
 
 export type SocialTab = "rest" | "shop" | "wallet" | "jobs" | "alba" | "lottery" | "manner" | "catalog" | "nearby" | "style" | "deposit" | "stocks" | "bonds";
 type Tab = SocialTab;
@@ -99,7 +100,7 @@ export function SocialHub({
       {notice && <p className="ok-text">{notice}</p>}
       {facility.building && <BuildingBar facility={facility.building} onBalanceChange={refreshBalance} />}
       <div className="wallet-bar">
-        💰 {balance === null ? "불러오는 중..." : `${balance.toLocaleString()}원`}
+        💰 {balance === null ? "불러오는 중..." : won(balance)}
       </div>
       {facility.tabs.length > 1 && (
       <div className="tabs sub-tabs">

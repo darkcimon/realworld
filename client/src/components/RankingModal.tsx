@@ -4,6 +4,7 @@ import { assetIcon } from "../assetIcons";
 import type { RankingResp, RankingRow } from "../types";
 import { MiniProfileModal } from "./MiniProfileModal";
 import { ShareCardModal } from "./ShareCardModal";
+import { won } from "../money";
 
 // 자산 랭킹(전체 / 내 주변 50km). 순위는 서버가 10분마다 다시 세고, 내 순위는 지금 자산으로 바로 계산된다.
 // 다른 사람은 "3억원대"처럼 구간만, 내 자산은 정확한 금액까지 보여준다. 이름을 누르면 공개 프로필.
@@ -62,7 +63,7 @@ export function RankingModal({ onClose }: { onClose: () => void }) {
               </strong>
               <span className="muted"> / {me.outOf.toLocaleString()}명</span>
               <div className="muted">
-                💰 {me.total.toLocaleString()}원 ({me.wealthBand}) · 🎓 {me.education} · 🧠 {me.intelligence}
+                💰 {won(me.total)} ({me.wealthBand}) · 🎓 {me.education} · 🧠 {me.intelligence}
               </div>
             </div>
             <button onClick={() => setShareOpen(true)}>📸 자랑하기</button>

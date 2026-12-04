@@ -5,6 +5,7 @@ import { PersonPanel } from "./PersonPanel";
 import { itemDisplayName } from "../itemName";
 import { confirmDialog } from "./ConfirmDialog";
 import { feedback } from "../feedback";
+import { won } from "../money";
 
 // three.js가 무거워서 3D 창을 처음 열 때만 불러온다.
 export const AssetViewer = lazy(() => import("./AssetViewer"));
@@ -65,18 +66,18 @@ export function CatalogPanel({
     const cgt = o.capitalGainsTax;
     const taxLine =
       cgt && cgt.tax > 0
-        ? `\n양도소득세 ${Math.round(cgt.rate * 100)}%(건물 ${cgt.buildings}채 보유): -${cgt.tax.toLocaleString()}원\n실수령 ${(o.resale.price - cgt.tax).toLocaleString()}원`
+        ? `\n양도소득세 ${Math.round(cgt.rate * 100)}%(건물 ${cgt.buildings}채 보유): -${won(cgt.tax)}\n실수령 ${won(o.resale.price - cgt.tax)}`
         : cgt
           ? `\n양도소득세 없음(${cgt.gain <= 0 ? "이익 없음" : "건물 1채 보유"})`
           : "";
-    if (!(await confirmDialog(`${itemDisplayName(o)}을(를) ${o.resale.price.toLocaleString()}원에 팔까요?\n(${how})${taxLine}`, { title: "판매 확인", confirmText: "팔기" }))) return;
+    if (!(await confirmDialog(`${itemDisplayName(o)}을(를) ${won(o.resale.price)}에 팔까요?\n(${how})${taxLine}`, { title: "판매 확인", confirmText: "팔기" }))) return;
     setError(null);
     setMessage(null);
     try {
       const r = await api.post<{ soldFor: number; tax: number }>(`/owned-items/${o.id}/sell`);
       setMessage(
-        `${itemDisplayName(o)}을(를) ${r.soldFor.toLocaleString()}원에 팔았어요.` +
-          (r.tax > 0 ? ` 양도소득세 ${r.tax.toLocaleString()}원을 내고 ${(r.soldFor - r.tax).toLocaleString()}원을 받았어요.` : "")
+        `${itemDisplayName(o)}을(를) ${won(r.soldFor)}에 팔았어요.` +
+          (r.tax > 0 ? ` 양도소득세 ${won(r.tax)}을 내고 ${won(r.soldFor - r.tax)}을 받았어요.` : "")
       );
       feedback("coin");
       onBalanceChange();
@@ -101,7 +102,7 @@ export function CatalogPanel({
     const total = first.resale.price * n;
     if (
       !(await confirmDialog(
-        `${itemDisplayName(first)} ${n}개를 ${total.toLocaleString()}원에 팔까요?\n(개당 ${first.resale.price.toLocaleString()}원, 지금 시세 ×${first.resale.ratio})`,
+        `${itemDisplayName(first)} ${n}개를 ${won(total)}에 팔까요?\n(개당 ${won(first.resale.price)}, 지금 시세 ×${first.resale.ratio})`,
         { title: "판매 확인", confirmText: "팔기" }
       ))
     )
@@ -113,7 +114,7 @@ export function CatalogPanel({
         catalogItemId: first.catalog_item_id,
         quantity: n,
       });
-      setMessage(`${itemDisplayName(first)} ${r.count}개를 ${r.soldFor.toLocaleString()}원에 팔았어요.`);
+      setMessage(`${itemDisplayName(first)} ${r.count}개를 ${won(r.soldFor)}에 팔았어요.`);
       feedback("coin");
       onBalanceChange();
       onProfileChange(); // 전시 중이던 자산이면 프로필에서도 빠진다
@@ -133,7 +134,7 @@ export function CatalogPanel({
       });
       setMessage(
         r.quantity > 1
-          ? `${r.item.name} ${r.quantity}개 구매 완료! (${r.total.toLocaleString()}원)`
+          ? `${r.item.name} ${r.quantity}개 구매 완료! (${won(r.total)})`
           : `${r.item.name} 구매 완료!`
       );
       feedback("purchase");
@@ -171,7 +172,7 @@ export function CatalogPanel({
       });
       setMessage(
         r.quantity > 1
-          ? `${r.item.name} ${r.quantity.toLocaleString()}개를 선물했습니다! (${r.total.toLocaleString()}원)`
+          ? `${r.item.name} ${r.quantity.toLocaleString()}개를 선물했습니다! (${won(r.total)})`
           : `${r.item.name}을(를) 선물했습니다!`
       );
       feedback("heart");
@@ -246,12 +247,12 @@ export function CatalogPanel({
                 {itemDisplayName(it)}
               </strong>
               <div className="muted">
-                {it.price.toLocaleString()}원
+                {won(it.price)}
                 {it.marketMultiplier != null && (
                   <>
                     {" "}
                     <span className={it.marketMultiplier <= 1 ? "ok-text" : "error"}>(시세 ×{it.marketMultiplier})</span>
-                    {it.basePrice != null && ` · 정가 ${it.basePrice.toLocaleString()}원`}
+                    {it.basePrice != null && ` · 정가 ${won(it.basePrice)}`}
                   </>
                 )}
               </div>
@@ -320,8 +321,8 @@ export function CatalogPanel({
                     {itemDisplayName(o)} <span className="muted">×{count.toLocaleString()}</span>
                   </strong>
                   <div className="muted">
-                    {avgPaid != null ? `평균 구매 ${avgPaid.toLocaleString()}원` : "선물 받음"} → 지금 팔면 개당{" "}
-                    <b>{o.resale.price.toLocaleString()}원</b> (시세 ×{o.resale.ratio})
+                    {avgPaid != null ? `평균 구매 ${won(avgPaid)}` : "선물 받음"} → 지금 팔면 개당{" "}
+                    <b>{won(o.resale.price)}</b> (시세 ×{o.resale.ratio})
                   </div>
                 </div>
                 <div className="catalog-actions">
@@ -357,13 +358,13 @@ export function CatalogPanel({
                 {itemDisplayName(o)}
               </strong>
               <div className="muted">
-                {o.paidPrice != null ? `구매 ${o.paidPrice.toLocaleString()}원` : "선물 받음"} → 지금 팔면{" "}
-                <b>{o.resale.price.toLocaleString()}원</b>
+                {o.paidPrice != null ? `구매 ${won(o.paidPrice)}` : "선물 받음"} → 지금 팔면{" "}
+                <b>{won(o.resale.price)}</b>
                 {o.resale.kind === "depreciation"
                   ? ` (감가 ${Math.round((1 - o.resale.ratio) * 100)}%)`
                   : ` (시세 ×${o.resale.ratio})`}
                 {o.capitalGainsTax && o.capitalGainsTax.tax > 0 && (
-                  <> · 양도세 {Math.round(o.capitalGainsTax.rate * 100)}% -{o.capitalGainsTax.tax.toLocaleString()}원</>
+                  <> · 양도세 {Math.round(o.capitalGainsTax.rate * 100)}% -{won(o.capitalGainsTax.tax)}</>
                 )}
               </div>
             </div>

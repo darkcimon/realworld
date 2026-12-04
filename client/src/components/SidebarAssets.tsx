@@ -6,6 +6,7 @@ import { assetIcon } from "../assetIcons";
 import { itemDisplayName } from "../itemName";
 import { AssetViewer } from "./CatalogPanel";
 import type { AssetCategory } from "./AssetViewer";
+import { won } from "../money";
 
 // 사이드바의 내 현금 + 소유 자산(이모지). 이모지를 누르면 그 자산을 3D로 본다.
 // 사이드바는 열 때마다 새로 그려지므로 열 때마다 최신 값을 받아온다.
@@ -58,7 +59,7 @@ export function SidebarAssets() {
     <section className="sidebar-assets">
       <div className="sidebar-cash">
         <span>💰 현금</span>
-        <b>{balance === null ? "…" : `${balance.toLocaleString()}원`}</b>
+        <b>{balance === null ? "…" : won(balance)}</b>
       </div>
       <div className="sidebar-assets-title">내 자산</div>
       {owned && tiles.length === 0 && <p className="muted sidebar-assets-empty">아직 가진 자산이 없어요.</p>}

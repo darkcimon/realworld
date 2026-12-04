@@ -10,6 +10,7 @@ import { assetIcon } from "../assetIcons";
 import { confirmDialog } from "./ConfirmDialog";
 import { feedback } from "../feedback";
 import { ReportModal } from "./ReportModal";
+import { won } from "../money";
 
 interface HeartStatus {
   sent: boolean;
@@ -409,7 +410,7 @@ export function PersonPanel({
                         {o.quantity > 1 && <span className="muted"> ×{o.quantity}</span>}
                       </span>
                       <span className="muted">
-                        {CATEGORY_LABEL[o.category]} · 시세 {o.resale.price.toLocaleString()}원
+                        {CATEGORY_LABEL[o.category]} · 시세 {won(o.resale.price)}
                       </span>
                     </button>
                   </li>

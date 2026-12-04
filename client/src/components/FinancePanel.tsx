@@ -3,11 +3,11 @@ import { api, ApiError } from "../api";
 import { confirmDialog } from "./ConfirmDialog";
 import { feedback } from "../feedback";
 import { bigWon } from "./BuildingBar";
+import { won } from "../money";
 
 // 금융 건물: 예금(3시간마다 금액 구간별 복리) / 주식(30분마다 변동) / 채권(1,000만 원 단위, 1~7일물).
 // 서버가 조회할 때마다 밀린 이자·주가·채권 만기를 계산하므로 화면은 불러오기만 하면 된다.
 
-const won = (n: number) => `${n.toLocaleString()}원`;
 
 function useNotice() {
   const [error, setError] = useState<string | null>(null);

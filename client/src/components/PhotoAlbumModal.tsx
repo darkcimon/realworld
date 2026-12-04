@@ -3,6 +3,7 @@ import { api, ApiError } from "../api";
 import { PhotoCropper } from "./PhotoCropper";
 import { confirmDialog } from "./ConfirmDialog";
 import { feedback } from "../feedback";
+import { won } from "../money";
 
 interface AlbumState {
   photos: { id: number; url: string; sortOrder: number }[];
@@ -60,7 +61,7 @@ export function PhotoAlbumModal({ onClose, onAvatarChanged }: { onClose: () => v
 
   async function buyAlbum() {
     if (!album) return;
-    if (!(await confirmDialog(`사진첩을 ${album.albumCost.toLocaleString()}원에 사서 사진을 ${album.maxLimit}장까지 올릴까요?`, { title: "사진첩 구매", confirmText: "사기" })))
+    if (!(await confirmDialog(`사진첩을 ${won(album.albumCost)}에 사서 사진을 ${album.maxLimit}장까지 올릴까요?`, { title: "사진첩 구매", confirmText: "사기" })))
       return;
     await run(async () => {
       await api.post("/profile/photo-album/purchase");
@@ -122,7 +123,7 @@ export function PhotoAlbumModal({ onClose, onAvatarChanged }: { onClose: () => v
 
         {album && full && !album.hasAlbum && (
           <button className="ghost" disabled={busy} onClick={buyAlbum}>
-            📚 사진첩 사기 ({album.albumCost.toLocaleString()}원 · {album.maxLimit}장까지)
+            📚 사진첩 사기 ({won(album.albumCost)} · {album.maxLimit}장까지)
           </button>
         )}
         <p className="muted photo-rule">본인 사진이나 나를 표현하는 사진만 올려 주세요. 불쾌한 사진은 신고되면 제재를 받아요.</p>

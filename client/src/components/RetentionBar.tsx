@@ -4,11 +4,11 @@ import type { AppNotification, DailyStatus, NotificationsResp, Vitals } from "..
 import { RankingModal } from "./RankingModal";
 import { feedback } from "../feedback";
 import { enablePush, getPushState, type PushState } from "../push";
+import { won } from "../money";
 
 // 리텐션 루프 UI: 우상단의 🏆(자산 랭킹·자랑 카드), 📅(출석/일일 퀘스트)와 🔔(알림) 버튼.
 // - 그날 첫 접속에 출석하지 않았다면 출석 패널을 자동으로 띄워 "오늘 할 일"을 바로 보여준다.
 // - 뱃지는 화면을 이동할 때(refreshKey)와 30초마다 갱신한다(웹 푸시 대신 앱 안 알림).
-const won = (n: number) => `${n.toLocaleString()}원`;
 
 const TYPE_ICON: Record<string, string> = {
   lottery: "🎰",

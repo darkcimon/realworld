@@ -99,7 +99,7 @@ adminRouter.get("/economy", (req, res) => {
     (
       db
         .prepare(
-          `SELECT COALESCE(SUM(ABS(l.amount)), 0) AS s FROM ledger_entries l JOIN users u ON u.id = l.user_id
+          `SELECT TOTAL(ABS(l.amount)) AS s FROM ledger_entries l JOIN users u ON u.id = l.user_id
            LEFT JOIN catalog_items ci ON ci.id = l.ref_id
            WHERE u.is_guest = 0 AND l.created_at >= datetime('now', ?) AND ${where}`
         )

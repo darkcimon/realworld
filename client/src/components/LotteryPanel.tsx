@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, ApiError } from "../api";
 import type { LotteryToday } from "../types";
 import { feedback } from "../feedback";
+import { won } from "../money";
 
 // README 7장: 무료 응모권(게임머니를 걸지 않는다), 회차당 3장, 매일 09·12·15·18시 네 번 추첨.
 export function LotteryPanel({ onBalanceChange }: { onBalanceChange: () => void }) {
@@ -49,7 +50,7 @@ export function LotteryPanel({ onBalanceChange }: { onBalanceChange: () => void 
             {today.tickets.map((t) => (
               <li key={t.id}>
                 <span>🎟️ {t.slot}번째 응모</span>
-                <span>{t.amount > 0 ? `${t.amount.toLocaleString()}원` : "무료"}</span>
+                <span>{t.amount > 0 ? won(t.amount) : "무료"}</span>
               </li>
             ))}
             {today.tickets.length === 0 && <p className="muted">아직 응모하지 않았어요.</p>}

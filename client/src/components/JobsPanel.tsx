@@ -6,6 +6,7 @@ import { AnswerInput } from "./AnswerInput";
 import { BossPanel } from "./BossPanel";
 import { ColleaguePanel } from "./ColleaguePanel";
 import { feedback } from "../feedback";
+import { won } from "../money";
 
 // README 6.1~6.2: 직업 배정 → 5문제 단위 근무 → 잔업/퇴근 선택 → 정산(일급 지급)
 export function JobsPanel({ onBalanceChange }: { onBalanceChange: () => void }) {
@@ -102,7 +103,7 @@ export function JobsPanel({ onBalanceChange }: { onBalanceChange: () => void }) 
       const r = await api.post<{ settledSessions: number; totalPaid: number }>("/work/settle");
       setSettleMsg(
         r.settledSessions > 0
-          ? `${r.settledSessions}건 정산 완료, 총 ${r.totalPaid.toLocaleString()}원 지급`
+          ? `${r.settledSessions}건 정산 완료, 총 ${won(r.totalPaid)} 지급`
           : "정산할 근무가 없습니다."
       );
       if (r.totalPaid > 0) feedback("coin");
@@ -127,7 +128,7 @@ export function JobsPanel({ onBalanceChange }: { onBalanceChange: () => void }) 
               <strong>{j.name}</strong>
               {j.tier === "S" && <span className="badge tier-S">S등급</span>}
               <div className="muted">
-                일급 {j.pay_min.toLocaleString()}~{j.pay_max.toLocaleString()}원
+                일급 {j.pay_min.toLocaleString()}~{won(j.pay_max)}
               </div>
             </div>
             <button className="ghost" onClick={() => assign(j.id)}>
